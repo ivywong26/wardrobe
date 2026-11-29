@@ -10,8 +10,11 @@ Spec: [`docs/spec.md`](docs/spec.md). Project conventions: [`CLAUDE.md`](CLAUDE.
 ### 1. Supabase (free tier)
 
 1. Create a project at supabase.com.
-2. **SQL editor** → paste and run `supabase/migrations/20261129000000_phase1_items.sql`
-   (creates the `items` table, the private `photos` bucket and the access rules).
+2. **SQL editor** → open
+   [`supabase/migrations/20261129000000_phase1_items.sql`](supabase/migrations/20261129000000_phase1_items.sql),
+   copy **its contents** (not the file name) into a new query, and click **Run**. It creates the `items` table,
+   the private `photos` bucket and the access rules. Expect "Success. No rows returned". If Supabase warns about
+   destructive operations, that's the `drop … if exists` lines; it's safe to run.
 3. **Authentication → Users → Add user** → your email (tick "auto confirm").
 4. **Authentication → Sign In / Providers** → turn **off** "Allow new users to sign up".
 5. **Authentication → Emails → Magic Link** template: make sure the body includes `{{ .Token }}` so the email
