@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims && isAllowed(email);
 
   const { pathname } = request.nextUrl;
-  const isPublic = pathname.startsWith("/login") || pathname.startsWith("/auth");
+  const isPublic = pathname.startsWith("/login");
 
   if (!signedIn && !isPublic) {
     if (pathname.startsWith("/api/")) {

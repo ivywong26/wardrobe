@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { calls, start, USER } from "./mock-server";
+import { calls, PASSWORD, start, USER } from "./mock-server";
 
 let stop: () => void;
 test.beforeAll(() => {
@@ -43,9 +43,21 @@ async function fixturePhoto(page: import("@playwright/test").Page) {
 test("signed-out visitors are sent to login", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("button", { name: /sign-in code/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   const api = await page.request.post("/api/tag", { data: {} });
   expect(api.status()).toBe(401);
+});
+
+test("signing in with email and password", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(USER.email);
+  await page.getByLabel("Password").fill("wrong");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Wrong email or password.")).toBeVisible();
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Wardrobe" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("upload, review Claude's tags, correct one, save, see it in the grid, filter", async ({ page, context }) => {

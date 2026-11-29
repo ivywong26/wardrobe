@@ -25,7 +25,7 @@ Non-goals for now: native apps, multiple users, social, scraping retailer sites,
 - Next.js 16 (App Router, TypeScript, Tailwind 4) with `cacheComponents` on. **This Next.js differs from older
   versions**: middleware is `proxy.ts`; request-time data (cookies, Supabase) must sit inside `<Suspense>` and
   call `await connection()` first. Check `node_modules/next/dist/docs/` before using an unfamiliar API.
-- Supabase: Postgres + private Storage bucket `photos` + email one-time-code login. Row-level security on everything.
+- Supabase: Postgres + private Storage bucket `photos` + email/password login. Row-level security on everything.
 - Claude API via `@anthropic-ai/sdk`, server-side only (`lib/tagging.ts`), model `claude-opus-5-5`, effort `low`,
   structured output validated with Zod.
 - Background removal: `@imgly/background-removal` **in the browser** (free; AGPL, fine for a private app). The
@@ -55,8 +55,8 @@ Non-goals for now: native apps, multiple users, social, scraping retailer sites,
 - Photo-derivable fields needed later (neckline, shoulder, rise, length, warmth, rain_ok, walkability, metal) are
   tagged now so photos never need re-sending. Manual fields (inside leg, price, bought on) come later.
 - Tag each item **once**; later phases reason over stored data and never resend photos to Claude.
-- Login is an emailed **code** typed into the app (not just a magic link): on iPhone, a link opens Safari, whose
-  cookies are separate from the home-screen app.
+- Login is **email + password** (user created in the Supabase dashboard). Not magic links: on iPhone a link opens
+  Safari, whose cookies are separate from the home-screen app, and email templates need custom SMTP to edit.
 
 ## Conventions
 

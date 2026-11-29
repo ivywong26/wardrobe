@@ -3,6 +3,7 @@
 // Supabase: http://127.0.0.1:54321   Anthropic: http://127.0.0.1:54322
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 
+export const PASSWORD = "correct horse";
 export const USER = { id: "11111111-1111-4111-8111-111111111111", email: "me@example.com" };
 const PNG_1PX = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -38,6 +39,23 @@ function supabase(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://x");
   const p = url.pathname;
   return body(req).then((raw) => {
+    if (p === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
+      const { email, password } = JSON.parse(raw.toString());
+      if (email !== USER.email || password !== PASSWORD) {
+        return json(res, 400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
+      }
+      const exp = Math.floor(Date.now() / 1000) + 3600;
+      const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+      const access_token = [b64({ alg: "HS256", typ: "JWT" }), b64({ sub: USER.id, email, aud: "authenticated", role: "authenticated", exp }), "sig"].join(".");
+      return json(res, 200, {
+        access_token,
+        refresh_token: "r",
+        token_type: "bearer",
+        expires_in: 3600,
+        expires_at: exp,
+        user: { ...USER, aud: "authenticated", role: "authenticated" },
+      });
+    }
     if (p === "/auth/v1/user") return json(res, 200, { ...USER, aud: "authenticated", role: "authenticated" });
 
     if (p === "/storage/v1/object/sign/photos" && req.method === "POST") {
