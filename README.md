@@ -15,6 +15,9 @@ Spec: [`docs/spec.md`](docs/spec.md). Project conventions: [`CLAUDE.md`](CLAUDE.
    copy **its contents** (not the file name) into a new query, and click **Run**. It creates the `items` table,
    the private `photos` bucket and the access rules. Expect "Success. No rows returned". If Supabase warns about
    destructive operations, that's the `drop … if exists` lines; it's safe to run.
+   Then do the same with
+   [`supabase/migrations/20261129000100_items_grants.sql`](supabase/migrations/20261129000100_items_grants.sql)
+   (lets signed-in users use the table; without it you'll see "permission denied for table items").
 3. **Authentication → Users → Add user → Create new user**: your email and a password, with
    **Auto Confirm User** ticked. This is how you'll sign in (save it to your iPhone's passwords).
 4. **Authentication → Sign In / Providers**: keep **Email** enabled, and turn **off** "Allow new users to sign up".
