@@ -1,0 +1,69 @@
+{
+  "$comment": "Editable inputs from docs/spec.md (My inputs). Loaded into the profile/palettes tables in phase 2. Never hard-code these values in app code.",
+  "height_cm": 163,
+  "weight_kg": 55,
+  "build": "slim and athletic",
+  "proportions": ["wide shoulders", "flatter chest", "longer torso"],
+  "home_location": "SW19",
+  "fit_rules": [
+    {
+      "name": "Wide shoulders",
+      "enabled": true,
+      "prefer": ["V neckline", "scoop neckline", "wrap neckline", "raglan shoulder", "dropped shoulder", "volume or detail below the waist (wide-leg, A-line, pleats)"],
+      "caution": ["boat neck", "puff sleeves", "shoulder pads"]
+    },
+    {
+      "name": "Longer torso",
+      "enabled": true,
+      "prefer": ["high-rise bottoms", "tucks and half-tucks", "belt at the natural waist", "cropped or waist-length jackets"],
+      "caution": ["long untucked tunic over low-rise bottoms"]
+    },
+    {
+      "name": "Flatter chest, slim build",
+      "enabled": true,
+      "prefer": ["high necks", "texture", "layering", "structured tailoring"],
+      "caution": ["clingy cuts stacking up at the shoulders"]
+    },
+    {
+      "name": "Height (edge of petite)",
+      "enabled": true,
+      "prefer": ["record inside-leg length on trousers", "petite and short ranges (M&S, John Lewis)"],
+      "caution": ["trouser lengths that don't match inside leg"]
+    },
+    {
+      "name": "Wrists (Fitbit and bracelets)",
+      "enabled": true,
+      "prefer": ["cuffs that clear the wrist", "sleeves that push up"],
+      "caution": ["bulky or very tight cuffs"]
+    }
+  ],
+  "fixed_jewellery": [
+    { "piece": "3 thin bracelets", "position": "right wrist", "metal": "gold" },
+    { "piece": "Fitbit", "position": "left wrist", "metal": "black" },
+    { "piece": "Diamond studs", "position": "earlobes", "metal": "diamond (neutral)" },
+    { "piece": "2 thin hoops", "position": "left helix", "metal": "silver" },
+    { "piece": "Thin ball stud", "position": "tragus", "metal": "silver" }
+  ],
+  "registers": {
+    "summer": {
+      "title": "A Sunlit Taxonomy",
+      "active_months": [4, 5, 6, 7, 8, 9, 10],
+      "character": "Warm yellow undertone, light-medium depth, golden beige",
+      "metals": ["gold"],
+      "avoid": ["optic white near the face", "jet black", "icy bubble-gum pink", "cool lilac"]
+    },
+    "winter": {
+      "title": "The Deeper Register",
+      "active_months": [11, 12, 1, 2, 3],
+      "character": "Same warmth, deeper and more saturated, high contrast",
+      "metals": ["gold", "oxidised silver"],
+      "avoid": ["icy bubble-gum pink", "cool lilac"]
+    }
+  },
+  "scoring_notes": [
+    "Mixed metals are the baseline: small silver in the ears is never scored down.",
+    "Metal hardware is a soft signal: gold gets a small boost in summer; silver is neutral in winter and a mild flag in summer.",
+    "Colour scoring weights items by closeness to the face: tops, scarves and necklaces most; shoes least. Black shoes, bags and the Fitbit are ignored for the summer black rule."
+  ],
+  "shops": ["John Lewis", "Marks & Spencer", "Vinted"]
+}

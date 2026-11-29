@@ -1,0 +1,55 @@
+register,group,name,hex
+summer,neutral,Camel,#C59C6E
+summer,neutral,Caramel,#A4754A
+summer,neutral,Sand,#D4B88E
+summer,neutral,Stone,#B8A78A
+summer,neutral,Cream,#F1E6CF
+summer,neutral,Ivory,#E6D8BE
+summer,neutral,Soft Black,#3A3430
+summer,neutral,Chocolate,#69553C
+summer,reds,Tomato,#C44430
+summer,reds,Brick,#963C32
+summer,reds,Terracotta,#B25840
+summer,reds,Rust,#9A4C2E
+summer,reds,Burnt Orange,#C2662C
+summer,golds,Mustard,#CC9A2C
+summer,golds,Ochre,#B88228
+summer,golds,Golden Yellow,#E2B242
+summer,golds,Coral,#E88464
+summer,golds,Peach,#F0AE8C
+summer,greens-blues,Olive,#767444
+summer,greens-blues,Moss,#606844
+summer,greens-blues,Khaki,#8C8258
+summer,greens-blues,Teal,#20666C
+summer,greens-blues,Warm Navy,#26444E
+summer,greens-blues,Deep Emerald,#145846
+summer,pinks-berries,Warm Rose,#D4847C
+summer,pinks-berries,Coral Pink,#E49A8E
+summer,pinks-berries,Muted Berry,#8E4452
+winter,neutral,Deep Camel,#A37648
+winter,neutral,Cognac,#784E30
+winter,neutral,Warm Sand,#C4A278
+winter,neutral,Taupe,#8C7452
+winter,neutral,Cream,#EEE2C8
+winter,neutral,Espresso,#483224
+winter,neutral,True Black,#141212
+winter,neutral,Soft Black,#322E2C
+winter,reds,Deep Tomato,#9E2A22
+winter,reds,Oxblood,#6C1E1A
+winter,reds,Deep Brick,#8E3828
+winter,reds,True Rust,#843C24
+winter,reds,Burnt Sienna,#A84E20
+winter,golds,True Mustard,#BA841C
+winter,golds,Deep Ochre,#98681C
+winter,golds,Old Gold,#CC9428
+winter,golds,Copper,#B85C38
+winter,golds,Sienna,#A44A2E
+winter,greens-blues,Deep Olive,#4E542A
+winter,greens-blues,Forest,#36482C
+winter,greens-blues,Bottle Green,#263C2C
+winter,greens-blues,Deep Teal,#124A4E
+winter,greens-blues,Ink Navy,#162C3C
+winter,greens-blues,Pine Emerald,#0E4436
+winter,berries-plums,Garnet,#962E3E
+winter,berries-plums,Wine Berry,#742638
+winter,berries-plums,Deep Plum,#4E243A
