@@ -2,7 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import ItemForm from "@/components/ItemForm";
+import { PHOTO_BUCKET } from "@/lib/env";
 import { ItemInputSchema, type Item, type ItemInput } from "@/lib/item-schema";
+import { rotateBlob, type Rotation } from "@/lib/rotate-client";
+import { createClient } from "@/lib/supabase/browser";
+
+/**
+ * Rotate the stored photos. Writes them to NEW paths (so no cached copy of the old
+ * orientation can be served) and returns the item pointing at them; the server
+ * deletes the old files once the item is updated.
+ */
+async function rotateStored(item: ItemInput, rotation: Rotation): Promise<ItemInput> {
+  const storage = createClient().storage.from(PHOTO_BUCKET);
+  const stamp = Date.now().toString(36);
+  const base = item.photo_path.replace(/(-r[0-9a-z]+)?\.jpg$/, "");
+  const move = async (path: string, type: "image/jpeg" | "image/png", newPath: string) => {
+    const { data, error } = await storage.download(path);
+    if (error || !data) throw new Error(`Couldn't load photo to rotate: ${error?.message ?? "unknown"}`);
+    const rotated = await rotateBlob(data, rotation, type);
+    const up = await storage.upload(newPath, rotated, { contentType: type });
+    if (up.error) throw new Error(`Couldn't save rotated photo: ${up.error.message}`);
+    return newPath;
+  };
+  const photo_path = await move(item.photo_path, "image/jpeg", `${base}-r${stamp}.jpg`);
+  const cutout_path = item.cutout_path
+    ? await move(item.cutout_path, "image/png", `${base}-r${stamp}-cutout.png`)
+    : null;
+  return { ...item, photo_path, cutout_path };
+}
 
 type Props = { item: Item & { imageUrl: string | null; originalUrl: string | null } };
 
@@ -23,7 +50,8 @@ export default function EditItem({ item }: Props) {
         originalUrl={item.originalUrl ?? undefined}
         colourNames={aiNames}
         showStatus
-        onSave={async (next) => {
+        onSave={async (form, rotation) => {
+          const next = rotation === 0 ? form : await rotateStored(form, rotation);
           const res = await fetch(`/api/items/${item.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },

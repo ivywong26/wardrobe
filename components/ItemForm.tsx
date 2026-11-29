@@ -16,6 +16,7 @@ import {
   type ItemType,
 } from "@/lib/taxonomy";
 import { normaliseHex } from "@/lib/colours";
+import { nextRotation, type Rotation } from "@/lib/rotate-client";
 
 type Props = {
   initial: ItemInput;
@@ -24,7 +25,8 @@ type Props = {
   colourNames?: Record<string, string>;
   aiChanged?: (field: keyof ItemInput, value: unknown) => boolean;
   saveLabel?: string;
-  onSave: (item: ItemInput) => Promise<void>;
+  /** rotation: degrees clockwise the photo should be turned before saving (0 = unchanged). */
+  onSave: (item: ItemInput, rotation: Rotation) => Promise<void>;
   onDelete?: () => Promise<void>;
   showStatus?: boolean;
 };
@@ -43,6 +45,7 @@ export default function ItemForm({
   const [item, setItem] = useState<ItemInput>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rotation, setRotation] = useState<Rotation>(0);
   const useOriginal = item.cutout_path === null && initial.cutout_path !== null;
 
   const set = <K extends keyof ItemInput>(k: K, v: ItemInput[K]) => setItem((p) => ({ ...p, [k]: v }));
@@ -60,7 +63,7 @@ export default function ItemForm({
     setBusy(true);
     setError(null);
     try {
-      await onSave(item);
+      await onSave(item, rotation);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -74,10 +77,27 @@ export default function ItemForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="checker mx-auto aspect-square w-full max-w-xs overflow-hidden rounded-xl">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={shownImage} alt="" className="h-full w-full object-contain" />
+      <div className="relative mx-auto w-full max-w-xs">
+        <div className="checker aspect-square w-full overflow-hidden rounded-xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={shownImage}
+            alt=""
+            className="h-full w-full object-contain transition-transform"
+            style={{ transform: `rotate(${rotation}deg)` }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setRotation(nextRotation)}
+          className="absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/90 text-xl shadow-sm"
+          aria-label="Rotate photo 90° clockwise"
+          title="Rotate"
+        >
+          ↻
+        </button>
       </div>
+      {rotation !== 0 && <p className="text-center text-xs text-muted">Rotated {rotation}°. Saved when you save.</p>}
 
       {initial.cutout_path !== null && originalUrl && (
         <label className="flex items-center gap-2 text-sm">

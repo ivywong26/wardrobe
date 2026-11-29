@@ -15,6 +15,7 @@ Phases (each must be usable before the next starts; 1–3 are the MVP):
 1. **Upload and tag** (built): photo → background removed → Claude suggests tags → I confirm/correct → filterable grid.
 2. Palette fit: score each item per register (summer/winter), year-round tag, fit notes from proportions rules.
 3. Outfits and wear log: SW19 weather (Open-Meteo), outfit picks, swaps, one-tap "wore this today".
+   Show each outfit as a flat-lay of the items' cut-outs arranged together (top, bottom, shoes, bag), not a list.
 4. Insights: discard shortlist, gaps report.
 5. Shopping check: paste a John Lewis / M&S / Vinted link or photo.
 

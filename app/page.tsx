@@ -13,7 +13,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="space-y-4">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Wardrobe</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Ivy&apos;s wardrobe</h1>
         <Link href="/items/new" className="btn-primary py-2 text-sm">
           + Add items
         </Link>

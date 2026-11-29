@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import ItemForm from "@/components/ItemForm";
 import { PHOTO_BUCKET } from "@/lib/env";
 import { processPhoto } from "@/lib/image-client";
+import { rotateBlob, type Rotation } from "@/lib/rotate-client";
 import { tagsToInput, type AiTags, type ItemInput } from "@/lib/item-schema";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -19,6 +20,7 @@ type Entry = {
   input?: ItemInput;
   ai?: AiTags | null;
   tagError?: string;
+  blobs?: { original: Blob; cutout: Blob | null };
 };
 
 export default function UploadQueue() {
@@ -97,6 +99,7 @@ export default function UploadQueue() {
         input,
         ai,
         tagError,
+        blobs: { original: p.original, cutout: p.cutout },
       });
     },
     [removeBg, supabase, update],
@@ -130,7 +133,26 @@ export default function UploadQueue() {
     void pump();
   }
 
-  async function save(entry: Entry, item: ItemInput) {
+  async function save(entry: Entry, item: ItemInput, rotation: Rotation) {
+    let previewUrl = entry.previewUrl;
+    if (rotation !== 0 && entry.blobs) {
+      // Not yet shown anywhere else, so overwrite the uploaded files in place.
+      const original = await rotateBlob(entry.blobs.original, rotation, "image/jpeg");
+      const r1 = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(item.photo_path, original, { contentType: "image/jpeg", upsert: true });
+      if (r1.error) throw new Error(`Rotate failed: ${r1.error.message}`);
+      let cutout: Blob | null = null;
+      if (entry.blobs.cutout && item.cutout_path) {
+        cutout = await rotateBlob(entry.blobs.cutout, rotation, "image/png");
+        const r2 = await supabase.storage
+          .from(PHOTO_BUCKET)
+          .upload(item.cutout_path, cutout, { contentType: "image/png", upsert: true });
+        if (r2.error) throw new Error(`Rotate failed: ${r2.error.message}`);
+      }
+      previewUrl = URL.createObjectURL(cutout ?? original);
+      update(entry.id, { blobs: { original, cutout: cutout ?? entry.blobs.cutout }, previewUrl });
+    }
     const res = await fetch("/api/items", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -138,7 +160,7 @@ export default function UploadQueue() {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error ?? "Save failed");
-    update(entry.id, { state: "saved", input: item });
+    update(entry.id, { state: "saved", input: item, previewUrl });
   }
 
   const pending = entries.filter((e) => e.state === "queued" || e.state === "working").length;
@@ -220,7 +242,7 @@ export default function UploadQueue() {
                 colourNames={e.ai ? Object.fromEntries(e.ai.colours.map((h, i) => [h, e.ai!.colour_names[i] ?? h])) : undefined}
                 aiChanged={e.ai ? (field, value) => changedFromAi(e.input!, field, value) : undefined}
                 saveLabel="Confirm and save"
-                onSave={(item) => save(e, item)}
+                onSave={(item, rotation) => save(e, item, rotation)}
               />
             </div>
           )}

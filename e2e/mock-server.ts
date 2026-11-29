@@ -10,8 +10,8 @@ const PNG_1PX = Buffer.from(
   "base64",
 );
 
-const items = new Map<string, Record<string, unknown>>();
-const objects = new Set<string>();
+export const items = new Map<string, Record<string, unknown>>();
+export const objects = new Set<string>();
 export const calls: { tag: number; lastTagBody: unknown } = { tag: 0, lastTagBody: null };
 
 function body(req: IncomingMessage): Promise<Buffer> {
@@ -67,6 +67,10 @@ function supabase(req: IncomingMessage, res: ServerResponse) {
       );
     }
     if (p.startsWith("/storage/v1/object/sign/photos/")) {
+      res.writeHead(200, { "content-type": "image/png" });
+      return res.end(PNG_1PX);
+    }
+    if (p.startsWith("/storage/v1/object/photos/") && req.method === "GET") {
       res.writeHead(200, { "content-type": "image/png" });
       return res.end(PNG_1PX);
     }

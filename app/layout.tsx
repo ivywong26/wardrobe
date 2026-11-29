@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Wardrobe",
+  title: "Ivy's wardrobe",
   description: "My wardrobe, tagged",
   appleWebApp: { capable: true, title: "Wardrobe", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },

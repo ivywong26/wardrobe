@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { calls, PASSWORD, start, USER } from "./mock-server";
+import { calls, items, objects, PASSWORD, start, USER } from "./mock-server";
 
 let stop: () => void;
 test.beforeAll(() => {
@@ -56,7 +56,7 @@ test("signing in with email and password", async ({ page }) => {
   await expect(page.getByText("Wrong email or password.")).toBeVisible();
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Wardrobe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ivy's wardrobe" })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -100,6 +100,18 @@ test("upload, review Claude's tags, correct one, save, see it in the grid, filte
   // Edit page shows what was corrected.
   await page.getByRole("link", { name: "cardigan" }).click();
   await expect(page.getByText("You corrected: warmth")).toBeVisible();
+
+  // Rotate the photo: new files are written, the item points at them, old files are removed.
+  const [before] = [...items.values()];
+  const oldPhoto = before.photo_path as string;
+  await page.getByRole("button", { name: /Rotate photo/ }).click();
+  await expect(page.getByText("Rotated 90°")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByTestId("item-count")).toBeVisible();
+  const [after] = [...items.values()];
+  expect(after.photo_path).toMatch(/-r[0-9a-z]+\.jpg$/);
+  expect(objects.has(after.photo_path as string)).toBe(true);
+  expect(objects.has(oldPhoto)).toBe(false);
 });
 
 test("a different signed-in email is refused", async ({ page, context }) => {
