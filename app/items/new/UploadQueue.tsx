@@ -222,7 +222,7 @@ export default function UploadQueue() {
           {e.state === "saved" && (
             <div className="flex items-center gap-3 text-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={e.previewUrl} alt="" className="checker h-12 w-12 rounded object-contain" />
+              <img src={e.previewUrl} alt="" className="photo-bg h-12 w-12 rounded object-contain" />
               <span>
                 Saved: {e.input?.subcategory ?? e.input?.category ?? e.input?.type}
               </span>

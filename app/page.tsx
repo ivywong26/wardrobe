@@ -59,7 +59,7 @@ async function Grid({ searchParams }: { searchParams: PageProps<"/">["searchPara
           {shown.map((i) => (
             <li key={i.id}>
               <Link href={`/items/${i.id}`} className="block overflow-hidden rounded-xl border border-line bg-white">
-                <div className="checker aspect-square">
+                <div className="photo-bg aspect-square">
                   {i.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={i.imageUrl} alt={i.subcategory ?? i.category ?? i.type} className="h-full w-full object-contain" loading="lazy" />

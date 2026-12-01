@@ -77,7 +77,7 @@ export default function ItemForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="relative mx-auto w-full max-w-xs">
-        <div className="checker aspect-square w-full overflow-hidden rounded-xl">
+        <div className="photo-bg aspect-square w-full overflow-hidden rounded-xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={shownImage}
@@ -264,12 +264,12 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <div className="flex items-baseline justify-between text-xs uppercase tracking-wide text-muted">
+      <div className="flex flex-col text-xs uppercase tracking-wide text-muted">
         <span>
           {label}
           {changed && <span className="ml-1 normal-case text-accent">· edited</span>}
         </span>
-        {hint && <span className="normal-case tracking-normal">{hint}</span>}
+        {hint && <span className="whitespace-nowrap normal-case tracking-normal">{hint}</span>}
       </div>
       {children}
     </div>
