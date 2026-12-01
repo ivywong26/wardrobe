@@ -10,7 +10,6 @@ import {
   NECKLINES,
   PATTERNS,
   RISES,
-  SHOPS,
   SHOULDERS,
   STATUSES,
   type ItemType,
@@ -206,14 +205,10 @@ export default function ItemForm({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Brand" changed={changed("brand")}>
-          <Text value={item.brand} onChange={(v) => set("brand", v)} />
-        </Field>
-        <Field label="Shop">
-          <Select value={item.shop} options={SHOPS} onChange={(v) => set("shop", v as ItemInput["shop"])} />
-        </Field>
-      </div>
+      {/* "Shop" (where it was bought) is hidden until phase 4/5 uses it; the column stays. */}
+      <Field label="Brand" changed={changed("brand")}>
+        <Text value={item.brand} onChange={(v) => set("brand", v)} />
+      </Field>
 
       {showStatus && (
         <Field label="Status">

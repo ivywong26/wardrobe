@@ -55,6 +55,7 @@ Non-goals for now: native apps, multiple users, social, scraping retailer sites,
 - **`near_face` is derived** from category (`isNearFace` in `lib/taxonomy.ts`), not stored.
 - Photo-derivable fields needed later (neckline, shoulder, rise, length, warmth, rain_ok, walkability, metal) are
   tagged now so photos never need re-sending. Manual fields (inside leg, price, bought on) come later.
+- `items.shop` (where bought) is kept in the schema but **hidden in the UI** until phase 4/5 needs it.
 - Tag each item **once**; later phases reason over stored data and never resend photos to Claude.
 - Login is **email + password** (user created in the Supabase dashboard). Not magic links: on iPhone a link opens
   Safari, whose cookies are separate from the home-screen app, and email templates need custom SMTP to edit.
