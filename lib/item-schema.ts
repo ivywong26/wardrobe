@@ -89,6 +89,8 @@ export const ItemInputSchema = z.object({
   heel_height_cm: z.number().min(0).max(30).nullable(),
   walkability: z.number().int().min(1).max(5).nullable(),
   metal: z.enum(METALS).nullable(),
+  /** Manual (not tagged by Claude): trousers' inside leg, for the height rule. */
+  inside_leg_cm: z.number().min(40).max(110).nullable().default(null),
   status: z.enum(STATUSES).default("active"),
 });
 export type ItemInput = z.infer<typeof ItemInputSchema>;
@@ -99,7 +101,11 @@ export type Item = ItemInput & {
   updated_at: string;
   ai_tags: AiTags | null;
   corrected_fields: string[];
+  palette_check: PaletteCheck | null;
 };
+
+export const PALETTE_CHECKS = ["agree", "too_generous", "too_harsh"] as const;
+export type PaletteCheck = (typeof PALETTE_CHECKS)[number];
 
 // Fields compared against the AI suggestion to fill `corrected_fields`.
 export const TAG_FIELDS = [
@@ -160,6 +166,7 @@ export function tagsToInput(t: AiTags, photo_path: string, cutout_path: string |
     heel_height_cm: t.heel_height_cm,
     walkability: t.walkability,
     metal: t.metal,
+    inside_leg_cm: null,
     status: "active",
   };
 }

@@ -1,40 +1,62 @@
 {
-  "$comment": "Editable inputs from docs/spec.md (My inputs). Loaded into the profile/palettes tables in phase 2. Never hard-code these values in app code.",
+  "$comment": "Editable inputs from docs/spec.md (My inputs). The app reads this file as the defaults; switches changed in the app (rules on/off, register months) are stored in the profile table. Never hard-code these values in app code. In `checks`, every key in `if` must match (category, type, neckline, shoulder, rise, length, pattern take lists of tag values; subcategory_has takes words to look for).",
   "height_cm": 163,
   "weight_kg": 55,
   "build": "slim and athletic",
   "proportions": ["wide shoulders", "flatter chest", "longer torso"],
+  "inside_leg_cm": null,
   "home_location": "SW19",
   "fit_rules": [
     {
       "name": "Wide shoulders",
       "enabled": true,
       "prefer": ["V neckline", "scoop neckline", "wrap neckline", "raglan shoulder", "dropped shoulder", "volume or detail below the waist (wide-leg, A-line, pleats)"],
-      "caution": ["boat neck", "puff sleeves", "shoulder pads"]
+      "caution": ["boat neck", "puff sleeves", "shoulder pads"],
+      "checks": [
+        { "kind": "prefer", "note": "V, scoop or wrap neckline balances wide shoulders", "if": { "neckline": ["v-neck", "scoop", "wrap"] } },
+        { "kind": "prefer", "note": "Raglan or dropped shoulder softens the shoulder line", "if": { "shoulder": ["raglan", "dropped"] } },
+        { "kind": "prefer", "note": "Volume below the waist balances wide shoulders", "if": { "category": ["trousers", "jeans", "skirt", "shorts", "dress", "jumpsuit"], "subcategory_has": ["wide", "a-line", "pleat", "flare", "palazzo", "culotte", "full"] } },
+        { "kind": "caution", "note": "Boat neck widens the shoulder line", "if": { "neckline": ["boat"] } },
+        { "kind": "caution", "note": "Puff sleeves or shoulder pads add width up top", "if": { "shoulder": ["puff", "structured/padded"] } }
+      ]
     },
     {
       "name": "Longer torso",
       "enabled": true,
       "prefer": ["high-rise bottoms", "tucks and half-tucks", "belt at the natural waist", "cropped or waist-length jackets"],
-      "caution": ["long untucked tunic over low-rise bottoms"]
+      "caution": ["long untucked tunic over low-rise bottoms"],
+      "checks": [
+        { "kind": "prefer", "note": "High rise balances a longer torso", "if": { "rise": ["high"] } },
+        { "kind": "caution", "note": "Low rise makes a long torso look longer: wear tops tucked or cropped", "if": { "rise": ["low"] } },
+        { "kind": "prefer", "note": "Cropped or waist-length jacket marks the waist", "if": { "category": ["jacket", "blazer", "waistcoat"], "length": ["cropped", "waist"] } },
+        { "kind": "caution", "note": "Thigh-length top: tuck or half-tuck it, or wear it over high-rise bottoms", "if": { "category": ["top", "shirt", "blouse", "t-shirt", "knitwear", "sweatshirt"], "length": ["thigh"] } },
+        { "kind": "prefer", "note": "A belt at the natural waist suits a longer torso", "if": { "category": ["belt"] } }
+      ]
     },
     {
       "name": "Flatter chest, slim build",
       "enabled": true,
       "prefer": ["high necks", "texture", "layering", "structured tailoring"],
-      "caution": ["clingy cuts stacking up at the shoulders"]
+      "caution": ["clingy cuts stacking up at the shoulders"],
+      "checks": [
+        { "kind": "prefer", "note": "High or roll neck suits a slim build", "if": { "neckline": ["high neck", "roll neck"] } },
+        { "kind": "prefer", "note": "Texture adds shape", "if": { "pattern": ["textured"] } },
+        { "kind": "prefer", "note": "Structured tailoring suits a slim build", "if": { "category": ["blazer", "waistcoat"] } }
+      ]
     },
     {
       "name": "Height (edge of petite)",
       "enabled": true,
       "prefer": ["record inside-leg length on trousers", "petite and short ranges (M&S, John Lewis)"],
-      "caution": ["trouser lengths that don't match inside leg"]
+      "caution": ["trouser lengths that don't match inside leg"],
+      "checks": [{ "kind": "inside_leg", "note": "Full-length trousers: inside leg vs yours", "if": { "category": ["trousers", "jeans", "jumpsuit"], "length": ["full"] } }]
     },
     {
       "name": "Wrists (Fitbit and bracelets)",
       "enabled": true,
       "prefer": ["cuffs that clear the wrist", "sleeves that push up"],
-      "caution": ["bulky or very tight cuffs"]
+      "caution": ["bulky or very tight cuffs"],
+      "checks": []
     }
   ],
   "fixed_jewellery": [
@@ -44,20 +66,34 @@
     { "piece": "2 thin hoops", "position": "left helix", "metal": "silver" },
     { "piece": "Thin ball stud", "position": "tragus", "metal": "silver" }
   ],
+  "reference_colours": {
+    "$comment": "What the avoid lists mean as colours. An item colour counts as one of these when it is closer to it than to any swatch in the register (and close to it in absolute terms). Jet black is set a little lighter than true black because photos lift blacks.",
+    "optic white": "#FFFFFF",
+    "jet black": "#1A1A1A",
+    "icy bubble-gum pink": "#F5B3D0",
+    "cool lilac": "#BBA6D9"
+  },
   "registers": {
     "summer": {
       "title": "A Sunlit Taxonomy",
       "active_months": [4, 5, 6, 7, 8, 9, 10],
       "character": "Warm yellow undertone, light-medium depth, golden beige",
       "metals": ["gold"],
-      "avoid": ["optic white near the face", "jet black", "icy bubble-gum pink", "cool lilac"]
+      "avoid": [
+        { "colour": "optic white", "near_face_only": true },
+        { "colour": "jet black", "near_face_only": true },
+        { "colour": "icy bubble-gum pink" },
+        { "colour": "cool lilac" }
+      ],
+      "also_welcome": []
     },
     "winter": {
       "title": "The Deeper Register",
       "active_months": [11, 12, 1, 2, 3],
       "character": "Same warmth, deeper and more saturated, high contrast",
       "metals": ["gold", "oxidised silver"],
-      "avoid": ["icy bubble-gum pink", "cool lilac"]
+      "avoid": [{ "colour": "icy bubble-gum pink" }, { "colour": "cool lilac" }],
+      "also_welcome": [{ "name": "Optic White", "hex": "#FFFFFF" }]
     }
   },
   "scoring_notes": [

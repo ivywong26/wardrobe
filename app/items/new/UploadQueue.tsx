@@ -284,6 +284,7 @@ function blankInput(photo_path: string, cutout_path: string | null): ItemInput {
     heel_height_cm: null,
     walkability: null,
     metal: null,
+    inside_leg_cm: null,
     status: "active",
   };
 }

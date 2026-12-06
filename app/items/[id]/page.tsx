@@ -2,8 +2,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import PaletteFitCard from "@/components/PaletteFitCard";
 import type { Item } from "@/lib/item-schema";
 import { withImageUrls } from "@/lib/items";
+import { fitNotes, paletteFit } from "@/lib/palette-fit";
+import { activeRegister } from "@/lib/profile";
+import { loadProfile } from "@/lib/profile-data";
 import { getUser } from "@/lib/supabase/server";
 import EditItem from "./EditItem";
 
@@ -30,8 +34,23 @@ async function ItemLoader({ params }: { params: PageProps<"/items/[id]">["params
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const { data } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
+  const [{ data }, { profile, settings, palettes }] = await Promise.all([
+    supabase.from("items").select("*").eq("id", id).maybeSingle(),
+    loadProfile(supabase),
+  ]);
   if (!data) notFound();
   const [item] = await withImageUrls(supabase, [data as Item]);
-  return <EditItem item={item} />;
+  const active = activeRegister(profile, settings, new Date());
+  return (
+    <>
+      <PaletteFitCard
+        itemId={item.id}
+        fit={paletteFit(item, palettes, profile)}
+        notes={fitNotes(item, profile)}
+        active={active.register}
+        check={item.palette_check ?? null}
+      />
+      <EditItem item={item} />
+    </>
+  );
 }

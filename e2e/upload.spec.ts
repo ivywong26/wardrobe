@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { calls, items, objects, PASSWORD, start, USER } from "./mock-server";
+import { calls, items, objects, PASSWORD, profile, start, USER } from "./mock-server";
 
 let stop: () => void;
 test.beforeAll(() => {
@@ -66,7 +66,7 @@ test("upload, review Claude's tags, correct one, save, see it in the grid, filte
 
   await page.goto("/");
   await expect(page.getByText("Nothing here yet")).toBeVisible();
-  await page.getByRole("link", { name: "+ Add items" }).click();
+  await page.getByRole("link", { name: "+ Add", exact: true }).click();
 
   // Background removal needs the model CDN, which this sandbox can't reach; covered on the preview.
   await page.getByLabel(/Remove backgrounds/).uncheck();
@@ -134,4 +134,103 @@ test("if background removal fails, the original photo is used and tagging still 
   await page.goto("/");
   await expect(page.getByTestId("item-count")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/grid.png" });
+});
+
+function seed(over: Record<string, unknown>) {
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  items.set(id, {
+    id,
+    user_id: USER.id,
+    created_at: now,
+    updated_at: now,
+    photo_path: `${USER.id}/${id}.jpg`,
+    cutout_path: null,
+    type: "clothing",
+    category: "top",
+    subcategory: null,
+    colours: ["#C59C6E"],
+    pattern: "solid",
+    formality: 3,
+    warmth: 3,
+    rain_ok: false,
+    fabric: null,
+    brand: null,
+    shop: null,
+    neckline: null,
+    shoulder: null,
+    rise: null,
+    length: null,
+    heel_height_cm: null,
+    walkability: null,
+    metal: "none",
+    inside_leg_cm: null,
+    status: "active",
+    ai_tags: null,
+    corrected_fields: [],
+    palette_check: null,
+    ...over,
+  });
+  return id;
+}
+
+test("phase 2: palette fit on the grid and item page, gut check, rules and register switches", async ({ page, context }) => {
+  items.clear();
+  profile.settings = { register_override: "winter" }; // don't depend on today's date
+  const camel = seed({ subcategory: "camel jumper", neckline: "v-neck", colours: ["#C59C6E"] });
+  seed({ subcategory: "lilac blouse", colours: ["#BBA6D9"] });
+  const trousers = seed({ category: "trousers", subcategory: "wide-leg trousers", rise: "high", length: "full", colours: ["#3A3430"] });
+  await signIn(context);
+
+  // Grid: a fit dot per item, and fit filters for the active register.
+  await page.goto("/");
+  await expect(page.getByTestId("fit-dot")).toHaveCount(3);
+  await page.getByRole("link", { name: "year-round", exact: true }).click();
+  await expect(page).toHaveURL(/fit=year-round/);
+  await expect(page.getByTestId("item-count")).toHaveText("2 of 3 items");
+  await page.getByRole("link", { name: "year-round", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("link", { name: "off for winter", exact: true }).click();
+  await expect(page).toHaveURL(/fit=off/);
+  await expect(page.getByTestId("item-count")).toHaveText("1 of 3 items");
+  await expect(page.getByRole("link", { name: "lilac blouse" })).toBeVisible();
+
+  // Item page: both registers, year-round, fit notes, gut check.
+  await page.goto(`/items/${camel}`);
+  const card = page.getByTestId("palette-fit");
+  await expect(card.getByTestId("fit-summer")).toContainText("Great");
+  await expect(card.getByTestId("fit-winter")).toContainText("now");
+  await expect(card.getByTestId("year-round")).toBeVisible();
+  await expect(card.getByTestId("fit-notes")).toContainText("V, scoop or wrap neckline balances wide shoulders");
+  await card.getByRole("button", { name: "About right" }).click();
+  await expect(card.getByRole("button", { name: "About right" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => items.get(camel)?.palette_check).toBe("agree");
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/item-fit.png", fullPage: true });
+
+  // Trousers: rule notes plus the manual inside-leg field.
+  await page.goto(`/items/${trousers}`);
+  await expect(page.getByTestId("fit-notes")).toContainText("Volume below the waist");
+  await expect(page.getByTestId("fit-notes")).toContainText("Add its inside leg");
+  await expect(page.getByLabel("Inside leg (cm)")).toBeVisible();
+
+  // Palette page: tally, switch a rule off, choose the register by hand.
+  await page.goto("/palette");
+  await expect(page.getByTestId("gut-tally")).toContainText("1 of 1");
+  await expect(page.getByTestId("active-register")).toContainText("Winter (set by hand)");
+  await expect(page.getByTestId("palette-summer").locator(".aspect-square")).toHaveCount(27);
+  await page.getByLabel("Wide shoulders rule").uncheck();
+  await expect.poll(() => profile.settings?.disabled_rules).toEqual(["Wide shoulders"]);
+  await page.getByRole("button", { name: "summer", exact: true }).click();
+  await expect(page.getByTestId("active-register")).toContainText("Summer (set by hand)");
+  await page.getByRole("button", { name: "By month" }).click();
+  await expect(page.getByTestId("active-register")).toContainText("from the month");
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/palette.png", fullPage: true });
+
+  await page.goto(`/items/${camel}`);
+  await expect(page.getByTestId("palette-fit")).not.toContainText("balances wide shoulders");
+  if (process.env.SHOTS) {
+    await page.goto("/");
+    await expect(page.getByTestId("item-count")).toBeVisible();
+    await page.screenshot({ path: process.env.SHOTS + "/grid-fit.png" });
+  }
 });

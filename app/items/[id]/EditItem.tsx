@@ -95,6 +95,7 @@ function pickInput(i: Item): ItemInput {
     heel_height_cm: i.heel_height_cm == null ? null : Number(i.heel_height_cm),
     walkability: i.walkability,
     metal: i.metal,
+    inside_leg_cm: i.inside_leg_cm == null ? null : Number(i.inside_leg_cm),
     status: i.status,
   };
 }
