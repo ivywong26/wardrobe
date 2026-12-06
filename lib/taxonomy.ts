@@ -89,6 +89,12 @@ export const TYPE_FIELDS: Record<ItemType, readonly string[]> = {
   jewellery: [],
 };
 
+// Categories with an inside-leg measurement (manual field, for the height rule).
+export const INSIDE_LEG_CATEGORIES = ["trousers", "jeans", "jumpsuit"] as const;
+export function hasInsideLeg(category: string | null | undefined): boolean {
+  return (INSIDE_LEG_CATEGORIES as readonly string[]).includes(category ?? "");
+}
+
 // Derived, not stored (see CLAUDE.md): how close an item sits to the face.
 // Phase 2 colour scoring weights by this.
 const NEAR_FACE_CATEGORIES = new Set([

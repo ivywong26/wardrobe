@@ -12,6 +12,7 @@ import {
   RISES,
   SHOULDERS,
   STATUSES,
+  hasInsideLeg,
   type ItemType,
 } from "@/lib/taxonomy";
 import { normaliseHex } from "@/lib/colours";
@@ -183,6 +184,22 @@ export default function ItemForm({
             <Select value={item.length} options={LENGTHS} onChange={(v) => set("length", v)} />
           </Field>
         </div>
+      )}
+
+      {isClothing && hasInsideLeg(item.category) && (
+        <Field label="Inside leg (cm)" hint="measure it: not from the photo">
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.5"
+            min="40"
+            max="110"
+            className="input"
+            aria-label="Inside leg (cm)"
+            value={item.inside_leg_cm ?? ""}
+            onChange={(e) => set("inside_leg_cm", e.target.value === "" ? null : Number(e.target.value))}
+          />
+        </Field>
       )}
 
       {isShoes && (

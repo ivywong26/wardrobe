@@ -11,6 +11,7 @@ const PNG_1PX = Buffer.from(
 );
 
 export const items = new Map<string, Record<string, unknown>>();
+export const profile: { settings: Record<string, unknown> | null } = { settings: null };
 export const objects = new Set<string>();
 export const calls: { tag: number; lastTagBody: unknown } = { tag: 0, lastTagBody: null };
 
@@ -98,17 +99,32 @@ function supabase(req: IncomingMessage, res: ServerResponse) {
       if (req.method === "GET") {
         let rows = [...items.values()].reverse();
         if (idEq) rows = rows.filter((r) => r.id === idEq);
+        if (url.searchParams.get("palette_check") === "not.is.null") rows = rows.filter((r) => r.palette_check != null);
         rows = rows.filter((r) => r.status !== "discarded" || idEq);
         if (single) return rows[0] ? json(res, 200, rows[0]) : json(res, 406, { message: "not found" });
         return json(res, 200, rows);
       }
       if (req.method === "PATCH" && idEq && items.has(idEq)) {
         items.set(idEq, { ...items.get(idEq), ...JSON.parse(raw.toString()) });
+        if ((req.headers.prefer ?? "").includes("return=representation")) return json(res, 200, [{ id: idEq }]);
         return json(res, 204, null);
       }
       if (req.method === "DELETE" && idEq) {
         items.delete(idEq);
         return json(res, 204, null);
+      }
+    }
+    if (p === "/rest/v1/profile") {
+      const single = (req.headers.accept ?? "").includes("vnd.pgrst.object");
+      if (req.method === "GET") {
+        const rows = profile.settings ? [{ user_id: USER.id, settings: profile.settings }] : [];
+        if (single) return rows[0] ? json(res, 200, rows[0]) : json(res, 406, { code: "PGRST116", message: "0 rows" });
+        return json(res, 200, rows);
+      }
+      if (req.method === "POST") {
+        const row = JSON.parse(raw.toString());
+        profile.settings = (Array.isArray(row) ? row[0] : row).settings;
+        return json(res, 201, null);
       }
     }
     json(res, 404, { message: `mock: no route ${req.method} ${p}` });

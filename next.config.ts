@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // data/palettes.csv is imported as a string (lib/profile-data.ts).
+      "*.csv": { type: "text" },
     },
   },
 };

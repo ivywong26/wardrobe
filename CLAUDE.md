@@ -13,7 +13,8 @@ the data**: every item must be tagged reliably at upload, and wear must be logge
 Phases (each must be usable before the next starts; 1–3 are the MVP):
 
 1. **Upload and tag** (built): photo → background removed → Claude suggests tags → I confirm/correct → filterable grid.
-2. Palette fit: score each item per register (summer/winter), year-round tag, fit notes from proportions rules.
+2. **Palette fit** (built): score each item per register (great/fine/off), year-round tag, fit notes from the
+   proportions rules, a "matches my gut?" check per item, and a Palette page with rule and register switches.
 3. Outfits and wear log: SW19 weather (Open-Meteo), outfit picks, swaps, one-tap "wore this today".
    Show each outfit as a flat-lay of the items' cut-outs arranged together (top, bottom, shoes, bag), not a list.
 4. Insights: discard shortlist, gaps report.
@@ -37,9 +38,12 @@ Non-goals for now: native apps, multiple users, social, scraping retailer sites,
 
 - `data/palettes.csv`: both 27-colour palettes (register, group, name, hex). Verbatim from the spec.
 - `data/profile.json`: proportions, fit rules (each can be disabled), fixed jewellery, register metadata
-  (active months, avoid lists, metals), scoring notes. **Never hard-code these in app code**; phase 2 loads them.
-- `supabase/migrations/`: SQL, applied in order. Phase 1 has only the `items` table. Add tables in the phase
-  that needs them (`palettes`, `profile`, `item_scores`, `outfits`, `wear_log`).
+  (active months, avoid lists as `reference_colours`, metals, `also_welcome`), scoring notes, and structured
+  `checks` per fit rule (tag values the rule matches). **Never hard-code these in app code.** Both files are
+  bundled at build time (`lib/profile-data.ts`; `*.csv` imports as text via `next.config.ts`).
+- `profile` table (one row, `settings` jsonb): only what I switch in the app (rules on/off, winter months,
+  manual register, my inside leg), applied over `profile.json` by `applySettings` (`lib/profile.ts`).
+- `supabase/migrations/`: SQL, applied in order. Add tables in the phase that needs them (`outfits`, `wear_log`).
 - Tags are structured fields, never free text blobs. Controlled vocab lives in `lib/taxonomy.ts` and must match
   the CHECK constraints in the migrations.
 - `items.ai_tags` stores Claude's original suggestion unchanged; `items.corrected_fields` lists the fields I
@@ -48,6 +52,14 @@ Non-goals for now: native apps, multiple users, social, scraping retailer sites,
   signed URLs (`lib/items.ts`).
 
 ## Decisions made (don't re-litigate without asking)
+
+- **Palette scores are computed on read** (`lib/palette-fit.ts`, pure): no `item_scores` or `palettes` table, so
+  scores can't go stale. CIEDE2000 distance to the nearest swatch, main colour weighted most; avoid colours
+  capped; away-from-face items softened (shoes least); metal hardware ±4; metal jewellery judged on its metal.
+  Year-round = fine or better in both registers. Tuning knobs are constants at the top of that file.
+- `items.palette_check` (agree / too_generous / too_harsh) measures the phase 2 "8 of 10" goal; the Palette page
+  shows the tally. Use "too generous/harsh" answers to tune the knobs.
+- `items.inside_leg_cm` is manual (never tagged by Claude), shown for trousers, jeans and jumpsuits.
 
 - **Colours are measured, not guessed**: `lib/colours.ts` clusters the cut-out's pixels; Claude only picks and
   orders from those candidates and names them.
